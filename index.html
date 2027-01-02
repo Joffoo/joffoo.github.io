@@ -297,7 +297,7 @@
 
   
     
-    <h3 class="article-title"><a href="/2027/01/02/translit-evolution-22-months/"><span>从复制粘贴到中文重排，AI 翻译 EPUB 的 22 个月 | 2026 压缩上下文</span></a></h3>
+    <h3 class="article-title"><a href="/2027/01/02/translit-evolution-22-months/"><span>别人的项目用不明白，22 个月我磨出这套 EPUB 翻译方案 | 2026 压缩上下文</span></a></h3>
     
   
 
@@ -318,14 +318,17 @@
     <div class="entry">
       
         <p><img src="/2027/01/02/translit-evolution-22-months/blog-270102-001.png" alt="文章封面"></p>
-<p>AI 出现之后，我就开始翻译外文电子书来读。一开始效果很一般，会闹出这种笑话（<a href="/2025/02/21/zhiwen-weekly-vol005/">Vol.005 背百家姓长大的</a>），后来不会了，这主要是模型发展的功劳。</p>
+<p>2025 年初，我开始用 AI 翻译外文电子书来读。</p>
+<p>早期的模型还不太听话，会把原文里的人物对话“<em>Yes.</em>”“<em>Are you sure?</em>”当成我在跟它聊天。</p>
+<p>后来这类笑话少了，归功于模型自身的进步。</p>
 <p><img src="/2027/01/02/translit-evolution-22-months/zw005-5.png" alt></p>
-<p>我没打算从零做一套完美的翻译软件，阅读体验不畅时，就叫 AI 帮着微调一下。手里的网页小工具就这么配合我看书的习惯，一点点改成了现在的样子。</p>
-<ul>
-<li>为什么绕开桌面软件和 Agent Skill，只做了浏览器网页工具？</li>
-<li>从 Token 开支角度重新理解两步法提示词和术语表</li>
-<li>翻译软件为何要用上决策模型？翻译软件为何要处理排版问题？</li>
-</ul>
+<p>这 22 个月里，我并没有闷头去写一套大而全的软件，而是一边看书、一边摸索自己真正顺手的电子书翻译工作流。每当阅读体验卡壳，就顺手让 AI 改一点，最后把留存下来的做法沉淀成了现在的开源浏览器工具 <strong>TransLit</strong>。</p>
+<p>回看这一路，真正决定这套方案长成今天模样的，其实是三个问题：</p>
+<ol>
+<li>为什么绕开现成软件和 Agent Skill，只留一个轻量网页工具？</li>
+<li>怎样兼顾翻译水准与 Token 开支？</li>
+<li>为什么翻译工作流也要在乎排版？</li>
+</ol>
         
       
     </div>

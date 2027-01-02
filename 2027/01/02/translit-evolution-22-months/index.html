@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   
-  <title>从复制粘贴到中文重排，AI 翻译 EPUB 的 22 个月 | 2026 压缩上下文 | Joffoo&#39;s blog | The ethereal flight, oft rehearsed in the theater of one&#39;s dreams...</title>
+  <title>别人的项目用不明白，22 个月我磨出这套 EPUB 翻译方案 | 2026 压缩上下文 | Joffoo&#39;s blog | The ethereal flight, oft rehearsed in the theater of one&#39;s dreams...</title>
 
   
     <link rel="icon" href="/favicon_io/favicon.ico">
@@ -17,7 +17,7 @@
   
 
   
-  <meta name="description" content="回顾 22 个月间从手动复制粘贴到自研网页工具 TransLit 的电子书翻译迭代历程，包括两步法与术语表优化，以及用决策模型处理废页剔除、中文重排与译后自检的实践。">
+  <meta name="description" content="别人的项目用不明白，22 个月里一边看书一边磨出开源网页 EPUB 翻译工具 TransLit：放弃桌面软件与 Agent，理顺两步法与分层术语表，并用决策模型与 HTML 原位重排解决废页、排版与漏译。">
   
 
   
@@ -29,7 +29,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
-  <meta property="og:title" content="从复制粘贴到中文重排，AI 翻译 EPUB 的 22 个月 | 2026 压缩上下文"/>
+  <meta property="og:title" content="别人的项目用不明白，22 个月我磨出这套 EPUB 翻译方案 | 2026 压缩上下文"/>
 
   <meta property="og:site_name" content="Joffoo&#39;s blog"/>
 
@@ -301,7 +301,7 @@
 
   
     
-    <h3 class="article-title"><span>从复制粘贴到中文重排，AI 翻译 EPUB 的 22 个月 | 2026 压缩上下文</span></h3>
+    <h3 class="article-title"><span>别人的项目用不明白，22 个月我磨出这套 EPUB 翻译方案 | 2026 压缩上下文</span></h3>
     
   
 
@@ -322,61 +322,78 @@
     <div class="entry">
       
         <p><img src="/2027/01/02/translit-evolution-22-months/blog-270102-001.png" alt="文章封面"></p>
-<p>AI 出现之后，我就开始翻译外文电子书来读。一开始效果很一般，会闹出这种笑话（<a href="/2025/02/21/zhiwen-weekly-vol005/">Vol.005 背百家姓长大的</a>），后来不会了，这主要是模型发展的功劳。</p>
+<p>2025 年初，我开始用 AI 翻译外文电子书来读。</p>
+<p>早期的模型还不太听话，会把原文里的人物对话“<em>Yes.</em>”“<em>Are you sure?</em>”当成我在跟它聊天。</p>
+<p>后来这类笑话少了，归功于模型自身的进步。</p>
 <p><img src="/2027/01/02/translit-evolution-22-months/zw005-5.png" alt></p>
-<p>我没打算从零做一套完美的翻译软件，阅读体验不畅时，就叫 AI 帮着微调一下。手里的网页小工具就这么配合我看书的习惯，一点点改成了现在的样子。</p>
-<ul>
-<li>为什么绕开桌面软件和 Agent Skill，只做了浏览器网页工具？</li>
-<li>从 Token 开支角度重新理解两步法提示词和术语表</li>
-<li>翻译软件为何要用上决策模型？翻译软件为何要处理排版问题？</li>
-</ul>
+<p>这 22 个月里，我并没有闷头去写一套大而全的软件，而是一边看书、一边摸索自己真正顺手的电子书翻译工作流。每当阅读体验卡壳，就顺手让 AI 改一点，最后把留存下来的做法沉淀成了现在的开源浏览器工具 <strong>TransLit</strong>。</p>
+<p>回看这一路，真正决定这套方案长成今天模样的，其实是三个问题：</p>
+<ol>
+<li>为什么绕开现成软件和 Agent Skill，只留一个轻量网页工具？</li>
+<li>怎样兼顾翻译水准与 Token 开支？</li>
+<li>为什么翻译工作流也要在乎排版？</li>
+</ol>
 <span id="more"></span>
-<h2 id="Vibe-Coding-只是为了做自己用得顺手的工具"><a href="#Vibe-Coding-只是为了做自己用得顺手的工具" class="headerlink" title="Vibe Coding 只是为了做自己用得顺手的工具"></a>Vibe Coding 只是为了做自己用得顺手的工具</h2><p>GitHub 上早有 AiNiee <code>NEKOparapa/AiNiee</code>、LinguaGacha <code>neavo/LinguaGacha</code> 之类带图形界面的现成软件，但软件做大总想顾及各种情况，往往把操作面板、各类参数和前期设置堆得很满，走通全套步骤、填好设置也很费劲。</p>
-<p>嫌它们繁琐，有阵子我干脆倒回最笨的“复制粘贴”。先把电子书解包，逐页把 XHTML 贴进 AI 聊天窗口，配上翻译用的提示词，一页页手动翻译（<a href="/2025/10/04/zhiwen-weekly-vol010/">Vol.010 在你手心上写的字</a>）。当时网上流传的翻译提示词也是繁多，有两步法、三步法的，之后有最简单的“用中文重写”，还有最玄妙的李继刚版本，开头是这么写的：</p>
+<h2 id="Vibe-Coding-只是为了做自己用得顺手的工具"><a href="#Vibe-Coding-只是为了做自己用得顺手的工具" class="headerlink" title="Vibe Coding 只是为了做自己用得顺手的工具"></a>Vibe Coding 只是为了做自己用得顺手的工具</h2><p>2025 年 2 月起步时，GitHub 上早有 AiNiee（<code>NEKOparapa/AiNiee</code>）、LinguaGacha（<code>neavo/LinguaGacha</code>）这类带图形界面的成熟软件。但软件做大总想兼顾所有场景，设置越堆越满，我只是想读本书，根本看不懂这些配置的意思。</p>
+<p>嫌它们繁琐，到了 2025 年 10 月，我干脆倒回最笨的“复制粘贴”：先把 EPUB 解包，逐页把 XHTML 贴进聊天窗口，配上提示词一页页手动翻。</p>
+<p>那时网上流传的翻译提示词五花八门，有两步法、三步法，后来流行起最简单的“用中文重写”，还有李继刚的玄妙版本，开头是这么写的：</p>
 <blockquote>
 <p>英文进入此场即死。中文从其养分中生。</p>
 </blockquote>
-<p>我后来也一直用这个版本，只是稍微缩短了一下，做成了一套可以直接复用的提示词：</p>
+<p>这段提示词我沿用至今，只是略作精简（把 <code>[SOURCE_LANG]</code> 换成具体的源语言即可）：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">[SOURCE_LANG]进入此场即死。</span><br><span class="line"></span><br><span class="line">中文从其养分中生。</span><br><span class="line"></span><br><span class="line">【遗忘之律】脱离[SOURCE_LANG]句法语序，只留原意。</span><br><span class="line">【重生之律】以中国作者身份，用自然中文面向中国读者叙述。</span><br><span class="line">【地道之律】追求“写得真好”而非“译得像原文”，讲求节奏与口语亲切感。</span><br><span class="line">【真实之锚】忠于事实、数据与逻辑；专有术语仅首现时按需括号附原词，后文统一用中文译名。</span><br></pre></td></tr></table></figure>
-<p>当时常用 Google AI Studio，因为免费额度不少。有了 Build 模式之后就顺便做出网页版的翻译工具，解放了自己，跑起来还没有什么额度焦虑（<a href="/2026/01/11/zhiwen-weekly-vol015/">Vol.015 个人的体验</a>）。</p>
+<p>那段时间我常用 Google AI Studio，因为免费额度给得不少。</p>
+<p>2025 年底它推出了 Build 模式，到了 2026 年 1 月，我顺手用它做出了最初的网页原型，总算把自己从复制粘贴里解放出来，跑整本书也没有什么额度焦虑。下图就是初代版本：</p>
 <p><img src="/2027/01/02/translit-evolution-22-months/zw0150111-008.png" alt></p>
-<p>做网页版的同时，我也试过别的方向。Agent 工作流和 Skill 流行后，我曾打算把原本的翻译办法改写成 Skill，想让代理一次自动翻完整本书（<a href="/2026/03/14/zhiwen-weekly-vol018/">Vol.018 开始收集消波块了！</a>）。</p>
-<p>实际测试后没跑通，最大的麻烦是漏译，翻完少掉的那几段还很难找出来。</p>
-<p>我可不想翻完后再整篇核对缺了哪几句，就改回更好掌控的网页工具，每小块的当前进度和产出结果都能当场看到，全书翻完就能马上去读。这从界面就能看出来，里面可以选原文的源语言，但压根没做目标语言的选项，汉语就够了。</p>
+<p>做网页版的同时，我也试过别的思路。</p>
+<p>2025 年底 Agent Skill 成为开放标准后，2026 年 3 月，我也试着把自己的翻译办法改写成 Skill，想让 Agent 一次自动翻完整本书。</p>
+<p>实测下来并没跑通，最大的麻烦是<strong>漏译</strong>，翻完少掉的那几段在长书里没有排查出来。</p>
+<p>说到底，全书翻译是流程高度固定的任务，用轻量的代码配合大语言模型 API 就足够可控；硬交给 Agent，不仅容易漏译，每轮反复携带系统提示词还会白耗不少 Token。</p>
+<p>于是在 2026 年 4 月，我继续改进浏览器网页工具，并定名为 <strong>TransLit</strong>。每一小块的当前进度和译文都能当场看到，全书翻完就能直接下载阅读。后来迭代时，我甚至把初代里还保留的目标语言选项彻底砍掉了，<strong>因为是自用项目，译成汉语就够了</strong>。</p>
+<p><img src="/2027/01/02/translit-evolution-22-months/blog-261229-002.png" alt></p>
+<p>另外，我也注意到最近开源的翻译 Skill <code>deusyu/translate-book</code>。我自己并没有实测过，只是列在这里供你参考。</p>
+<p>它的整条链路更重一些，和我最终选择的思路不太一样：</p>
+<p>一是先根据全文抽样跑出术语表，之后靠子 Agent 并发翻译。我选择了串行翻译，并且一边翻译一边把新词写入术语表（<em>术语表策略详见第二节</em>）。</p>
+<p>二是先把 EPUB 转为 Markdown，翻译完配合 Pandoc 重新编译成 EPUB。我也走过这条路，但最后换成了直接重排 HTML（<em>排版方案详见第三节</em>）。</p>
+<p>如果你希望消耗订阅额度而非 API，这个 Skill 可以一试。</p>
 <p><img src="/2027/01/02/translit-evolution-22-months/blog-270102-002.png" alt></p>
-<p>最近发现了新的开源翻译 Skill <code>deusyu/translate-book</code>。它靠多个子 Agent 同时工作、持久化 <code>glossary.json</code>，再结合 Pandoc 和 Calibre，重新走通了整本书的翻译。如果你更想用订阅额度而非 API，可以探索一下这个 Skill。</p>
-<h2 id="重新发现两步法和术语表"><a href="#重新发现两步法和术语表" class="headerlink" title="重新发现两步法和术语表"></a>重新发现两步法和术语表</h2><p>解决了“在哪翻”的问题，如何提升翻译质量呢？</p>
-<h3 id="1-两步翻译法的退场"><a href="#1-两步翻译法的退场" class="headerlink" title="1. 两步翻译法的退场"></a>1. 两步翻译法的退场</h3><p>你可以在 TransLit 里看到“两步翻译”的选项，那是因为当时读了思果的《翻译研究》和《翻译新究》，我想在工具里试验书上的校对办法，先翻出草稿，再删掉多余字词，把句子写得更精当。</p>
-<p>准备把校对环节写进程序时，如果先把全书翻完，再把原稿和译稿合在一起发给改稿模型重看一遍，会把两份文本再次塞进上下文，让输入 Token 的用量翻一番。</p>
-<p>我把这两步放进同一次分段请求里先后跑完，既省下不少花费，前后语境也接得上。<strong>我几乎重新发现了“两步法翻译”提示词是为何会出现，一是因为早期模型翻译能力有限，二是分成两个 Agent 分别翻译和校对的话费用又太多，这是一个折中的思路</strong>（<a href="/2026/05/10/translit-evolution-two-step/">TransLit：AI 翻译，多人一步</a>）。</p>
-<p>其实模型一遍直出的水平已经不错，再来一遍只是一种<strong>语言上的“滤镜”</strong>。我就几乎不再用这个模式了，不过因为历史遗存一直保留着。</p>
-<h3 id="2-术语表的三步工作流"><a href="#2-术语表的三步工作流" class="headerlink" title="2. 术语表的三步工作流"></a>2. 术语表的三步工作流</h3><p>为了避免翻长书时人名、术语前后打架，又不想把整本书的词全塞进每次请求里，这是最新的术语表处理思路：</p>
+<h2 id="重新发现两步法和术语表"><a href="#重新发现两步法和术语表" class="headerlink" title="重新发现两步法和术语表"></a>重新发现两步法和术语表</h2><p>解决了“在哪翻”的问题，2026 年 5 月前后，重点转向如何把长书翻准、翻顺。</p>
+<h3 id="1-两步翻译法的退场"><a href="#1-两步翻译法的退场" class="headerlink" title="1. 两步翻译法的退场"></a>1. 两步翻译法的退场</h3><p>在 TransLit 的界面里还能看到“两步翻译”的选项。当时我正读思果的《翻译研究》和《翻译新究》，想把书里的校对办法放进工具里：先翻出草稿，再删掉多余字词，把句子打磨得更精当。</p>
+<p>准备把校对环节写进程序时，问题很快冒了出来。如果先把全书翻完，再把原稿和译稿合在一起发给改稿模型重审一遍，相当于把两份文本塞进上下文，输入 Token 量直接翻番。</p>
+<p>后来我改成把这两步放进同一次分段请求里先后跑完，既省下不少花费，前后语境也接得上。<strong>我也算是重新看明白了“两步法翻译”提示词为何会出现</strong>：一是因为早期模型一次直出的能力有限，二是拆成两个 Agent 分别翻译和校对的成本太高，同请求两步走只是一个折中办法。</p>
+<p>如今主流模型一遍直出的水平已经够用，再过一遍更像是一层<strong>语言上的滤镜</strong>。现在我几乎不再开这个模式，只作为历史遗存留在了设置选项里。</p>
+<h3 id="2-术语表的三步工作流"><a href="#2-术语表的三步工作流" class="headerlink" title="2. 术语表的三步工作流"></a>2. 术语表的三步工作流</h3><p>翻长书最怕人名和术语前后打架，但又不能把全书几百个词一股脑塞进每次请求。反复调过几轮之后，术语表的处理收敛成了顺着阅读流程走的三步：</p>
 <ol>
-<li><strong>翻译这段话的 AI 会同时拿到两部分词表</strong>：高频跨章的“核心词”永远固定放在最开头（方便复用缓存），其余“局部词”只在这段话里用到时才临时附上，翻完再把新发现的词交出去准备入表。</li>
-<li><strong>交出去的新词会先在后面章节里搜一遍</strong>，确认还会出现才按“原文=译文”写进总表，并按跨章出现频率分成“核心词”和“局部词”两层。</li>
-<li><strong>翻译前会在当前段落里搜出用得上的局部词</strong>，翻译后程序会对照总表检查译文。</li>
+<li><strong>译前按需挂载</strong>：把全书高频跨章的“核心词”固定放在提示词最开头，方便直接命中缓存省钱；只在当前段落里出现的“局部词”才按需临时附上，既保一致又不撑爆上下文。</li>
+<li><strong>译后筛选入表</strong>：模型翻完一段后，顺带交出新发现的专有名词。程序先在后续章节里检索一遍，确认后文还会出现，才按“原文=译文”写入总表（<em>这是我能想到的最简表示</em>），并按跨章频率自动划入核心词或局部词。</li>
+<li><strong>译文自动回检</strong>：译文返回后，程序对照总表核查译名是否前后一致，把跑偏的词条标出来。</li>
 </ol>
-<p>这个术语表处理工作流其实是独立想出来的，但也没什么独创性，后来发现 Wenyi <code>BigDawnGhost/wenyi</code> 和我用的思路并没有什么区别（<a href="/2026/05/02/translit-ai-translation-ebook/">TransLit：AI 翻译电子书之我见</a>、<a href="/2026/11/15/ai-translation-coherence/">对 AI 翻译连贯性问题的简单思索</a>）。</p>
+<p>这套办法是独立摸索出来的，后来看到开源项目 Wenyi（<code>BigDawnGhost/wenyi</code>）用了几乎一致的思路，算是殊途同归吧。</p>
 <h2 id="用决策模型做好后勤工作"><a href="#用决策模型做好后勤工作" class="headerlink" title="用决策模型做好后勤工作"></a>用决策模型做好后勤工作</h2><p><img src="/2027/01/02/translit-evolution-22-months/blog-270102-003.jpg" alt></p>
-<p>翻得准很重要，但决定阅读体验的还有排版、校对等步骤（<a href="/2026/12/29/translit-epub-translator/">TransLit：翻译排版一遍过</a>）。</p>
-<h3 id="1-用决策模型做导入前的断舍离"><a href="#1-用决策模型做导入前的断舍离" class="headerlink" title="1. 用决策模型做导入前的断舍离"></a>1. 用决策模型做导入前的断舍离</h3><p>拿到一本电子书，最让人烦躁的就是开头那堆版权页和冗长的目录。</p>
-<p>以前整本丢进去一起翻，翻译时白烧 Token，读起来还要一页页往后划。</p>
-<p>我是从来不会看的，这些内容就像是纸质书没有演化掉的一截尾巴。</p>
-<p>我在导入环节塞进了<strong>决策模型</strong>，让它先扫一遍全书结构，帮我决定哪些页面正常翻译、哪些保留原文、哪些直接跳过甚至压根不放进最终的电子书里。当然，模型只是替我打个草稿，真遇到不合心意的判断，还是可以手动改判的。</p>
-<p>这里说的决策模型，说白了就像人脑里的“系统一”反射机制。它不负责逐字逐句写内容，只专心做分类和选择题，毫秒级直接吐出结构化选项，成本极低。</p>
-<p>现在比较好用的有开创这套玩法的 Jev 以及 Google 的 Gemini Decision 系列，拿来做这种轻量级判断正合适。</p>
-<h3 id="2-别的翻译软件都想保持原排版，我不想"><a href="#2-别的翻译软件都想保持原排版，我不想" class="headerlink" title="2. 别的翻译软件都想保持原排版，我不想"></a>2. 别的翻译软件都想保持原排版，我不想</h3><p>把废页挑出去了，紧接着要解决排版和尾注。</p>
-<p>早先我试过把原书转成 Markdown 再翻译，结果原书仅靠 CSS 标注出来的样式和层级丢得七零八落。非虚构和学术书的尾注全堆在书尾独立文件里，转换后点不开、经常断链。</p>
-<p>我直接改成了操作原书的 HTML，把“识别样式”和“翻译内容”彻底拆开。<strong>开翻前先一次性调用模型把原书的样式映射好，只把纯文本送去翻译，等译文回来再原位填回原来的标签里</strong>。</p>
-<p><img src="/2027/01/02/translit-evolution-22-months/blog-270102-004.png" alt><br>映射的目标版式参考“赫蹏”这个中文排版规范，正文字体留空交给阅读器自己决定，再把西文里常用的斜体改成中文习惯的楷体正排。</p>
-<p>至于书里最折磨人的尾注，程序会在翻译前把散在书尾独立文件里的脚注拉回各自所属的章节，做成弹注样式，读到哪儿点一下就能看，不用再跳来跳去还跳不准。</p>
-<h3 id="3-译后质量审计，只重译偷懒的段落"><a href="#3-译后质量审计，只重译偷懒的段落" class="headerlink" title="3. 译后质量审计，只重译偷懒的段落"></a>3. 译后质量审计，只重译偷懒的段落</h3><p>整本书跑完，长篇翻译难免遇到模型漏翻几个词，毕竟你不一定会用特别好的模型来翻译。</p>
-<p>我让本地规则先筛一遍，<strong>把疑似漏译或外文占比异常的段落挑出来，再交给决策模型批量复核</strong>。模型会自动放行那些本来就该保留的专有名词和术语，只把真正出了问题的段落留下来一键重译。</p>
+<p>译文准确是底线，但真正决定电子书阅读体验的，还有其他后勤工作。</p>
+<h3 id="1-用决策模型做导入前的断舍离"><a href="#1-用决策模型做导入前的断舍离" class="headerlink" title="1. 用决策模型做导入前的断舍离"></a>1. 用决策模型做导入前的断舍离</h3><p>拿到一本电子书，最让人烦躁的就是开头那堆版权页和冗长目录。以前整本丢进去一起翻，白烧 Token 不说，读起来还要一页页往后划。</p>
+<p>我是从来不看这些内容的，它们更像是纸质书没有演化掉的一截尾巴。</p>
+<p>我在导入环节用上了<strong>决策模型</strong>，让它先扫一遍全书结构，<strong>替我决定哪些页面正常翻译、哪些保留原文、哪些直接跳过甚至压根不放进最终电子书里</strong>。模型只是先打一份草稿，真遇到不合心意的判断，依然可以随时手动改判。</p>
+<p>这里说的决策模型，不负责逐字逐句写内容，只专心做分类和选择题，毫秒级吐出结构化选项，成本极低。现在比较好用的有开创这套玩法的 Jev，以及 Google 的 Gemini Decision 系列，拿来做这种轻量判断正合适。</p>
+<h3 id="2-别的翻译软件都想保持原排版，我不想"><a href="#2-别的翻译软件都想保持原排版，我不想" class="headerlink" title="2. 别的翻译软件都想保持原排版，我不想"></a>2. 别的翻译软件都想保持原排版，我不想</h3><p>许多翻译工具习惯先把电子书转成 Markdown 再送去翻译，但这一步会一次破坏两件事：原书靠 CSS 标注出来的样式与层级丢得七零八落，非虚构和学术书堆在书尾独立文件里的尾注，转换后直接断链、点不开。</p>
+<p>2026 年 11 月我干脆放弃 Markdown 中转，改为直接操作原书 HTML，把“处理结构”和“翻译内容”拆开：<strong>翻译前先按原书 HTML 理顺样式和链接，翻译时只送出纯文本，等译文回来再原位填回标签里</strong>。</p>
+<p><img src="/2027/01/02/translit-evolution-22-months/blog-270102-004.png" alt></p>
+<p>顺着这套思路，<strong>版式和尾注都在翻译前一步到位</strong>。</p>
+<p>版式方面，先<strong>一次性调用模型把原书样式映射到参考“赫蹏”预置的几种中文排版样式上</strong>。正文字体留空交给阅读器自己接管，西文里常用的斜体则改成中文习惯的楷体正排。</p>
+<p>尾注方面，程序会在翻译前顺着原书链接，<strong>把散在书尾独立文件里的脚注直接拉回所属章节</strong>，做成原位弹注。无论在工作台预览还是导出成书，读到哪儿点一下就能看，不用再在正文和书尾之间跳来跳去。</p>
+<h3 id="3-译后质量审计，只重译偷懒的段落"><a href="#3-译后质量审计，只重译偷懒的段落" class="headerlink" title="3. 译后质量审计，只重译偷懒的段落"></a>3. 译后质量审计，只重译偷懒的段落</h3><p>跑整本长书时，模型中途难免偷懒漏翻几个词——毕竟你也不一定每次都舍得开最贵的模型。</p>
+<p><strong>现在程序会先用本地规则扫一遍，把疑似漏译或外文占比异常的段落挑出来，再交给决策模型批量复核</strong>。模型会自动放行原本就该保留的专有名词和术语，只把真正出了问题的段落留下来，点一下即可重译。</p>
 <h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p><img src="/2027/01/02/translit-evolution-22-months/blog-270102-005.png" alt></p>
-<p>到现在，我已经把 TransLit 的核心工作流固定下来。设置完决策模型之后，每次打开把书拖进去就能直接跑，省得反复调整。</p>
-<p>把代码开源放到网上是顺手的事，我希望帮助到大家，但不打算把软件越做越重。Vibe Coding 做出来的工具，最先服务的还是自己的阅读习惯。</p>
-<p>软件改了这么多轮，我其实没花心思去啃底层实现，绝大部分改动都是直接告诉模型想要什么效果，让它动手写。但每一轮调整都在倒逼我把原本含糊的念头想清楚——我想读到什么样的翻译，我想读到什么样的电子书。</p>
-<p>如果你也想试试，可以直接去 GitHub 搜索 <code>Joffoo/TransLit</code>，里面有使用链接。</p>
+<p>回看上面这幅 22 个月的演进图，十项翻译机制里真正留到最后的只有五项。</p>
+<p>到现在，TransLit 的核心工作流已经固定下来。配置好翻译模型、决策模型和提示词之后，<strong>每次打开网址把书拖进去，点一下“开始翻译”，就能把网页放在一边自己跑</strong>。</p>
+<p>软件改了这么多轮，我其实没花心思去了解底层实现，绝大部分改动都是直接告诉模型想要什么效果，让它动手去写。但每一次做减法，都在倒逼我把原本含糊的念头想清楚——我想读到什么样的翻译，我想读到什么样的电子书。</p>
+<p>TransLit 目前免费开源，纯前端运行在本地浏览器里，原书内容与 API 密钥都不会上传到任何第三方服务器。</p>
+<p>把代码放到网上是顺手的事，我没打算把它越做越重，只希望它也能顺手帮到你。如果你想试试，可以直接去 GitHub 搜索 <code>Joffoo/TransLit</code>，仓库首页就有在线使用入口。</p>
+<h2 id="延伸阅读"><a href="#延伸阅读" class="headerlink" title="延伸阅读"></a>延伸阅读</h2><ul>
+<li><a href="/2026/12/29/translit-epub-translator/">TransLit：翻译排版一遍过</a></li>
+<li><a href="/2026/05/10/translit-evolution-two-step/">TransLit：AI 翻译，多人一步</a></li>
+<li><a href="/2026/05/02/translit-ai-translation-ebook/">TransLit：AI 翻译电子书之我见</a></li>
+</ul>
 
       
     </div>
@@ -606,7 +623,7 @@ document.addEventListener('DOMContentLoaded', function() {
   </div>
   <div class="post-toc-content">
     <h2>文章目录</h2>
-    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Vibe-Coding-%E5%8F%AA%E6%98%AF%E4%B8%BA%E4%BA%86%E5%81%9A%E8%87%AA%E5%B7%B1%E7%94%A8%E5%BE%97%E9%A1%BA%E6%89%8B%E7%9A%84%E5%B7%A5%E5%85%B7"><span class="toc-text">Vibe Coding 只是为了做自己用得顺手的工具</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E6%96%B0%E5%8F%91%E7%8E%B0%E4%B8%A4%E6%AD%A5%E6%B3%95%E5%92%8C%E6%9C%AF%E8%AF%AD%E8%A1%A8"><span class="toc-text">重新发现两步法和术语表</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%B8%A4%E6%AD%A5%E7%BF%BB%E8%AF%91%E6%B3%95%E7%9A%84%E9%80%80%E5%9C%BA"><span class="toc-text">1. 两步翻译法的退场</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%9C%AF%E8%AF%AD%E8%A1%A8%E7%9A%84%E4%B8%89%E6%AD%A5%E5%B7%A5%E4%BD%9C%E6%B5%81"><span class="toc-text">2. 术语表的三步工作流</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E5%81%9A%E5%A5%BD%E5%90%8E%E5%8B%A4%E5%B7%A5%E4%BD%9C"><span class="toc-text">用决策模型做好后勤工作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E7%94%A8%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E5%81%9A%E5%AF%BC%E5%85%A5%E5%89%8D%E7%9A%84%E6%96%AD%E8%88%8D%E7%A6%BB"><span class="toc-text">1. 用决策模型做导入前的断舍离</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%88%AB%E7%9A%84%E7%BF%BB%E8%AF%91%E8%BD%AF%E4%BB%B6%E9%83%BD%E6%83%B3%E4%BF%9D%E6%8C%81%E5%8E%9F%E6%8E%92%E7%89%88%EF%BC%8C%E6%88%91%E4%B8%8D%E6%83%B3"><span class="toc-text">2. 别的翻译软件都想保持原排版，我不想</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E8%AF%91%E5%90%8E%E8%B4%A8%E9%87%8F%E5%AE%A1%E8%AE%A1%EF%BC%8C%E5%8F%AA%E9%87%8D%E8%AF%91%E5%81%B7%E6%87%92%E7%9A%84%E6%AE%B5%E8%90%BD"><span class="toc-text">3. 译后质量审计，只重译偷懒的段落</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol>
+    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Vibe-Coding-%E5%8F%AA%E6%98%AF%E4%B8%BA%E4%BA%86%E5%81%9A%E8%87%AA%E5%B7%B1%E7%94%A8%E5%BE%97%E9%A1%BA%E6%89%8B%E7%9A%84%E5%B7%A5%E5%85%B7"><span class="toc-text">Vibe Coding 只是为了做自己用得顺手的工具</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E6%96%B0%E5%8F%91%E7%8E%B0%E4%B8%A4%E6%AD%A5%E6%B3%95%E5%92%8C%E6%9C%AF%E8%AF%AD%E8%A1%A8"><span class="toc-text">重新发现两步法和术语表</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%B8%A4%E6%AD%A5%E7%BF%BB%E8%AF%91%E6%B3%95%E7%9A%84%E9%80%80%E5%9C%BA"><span class="toc-text">1. 两步翻译法的退场</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%9C%AF%E8%AF%AD%E8%A1%A8%E7%9A%84%E4%B8%89%E6%AD%A5%E5%B7%A5%E4%BD%9C%E6%B5%81"><span class="toc-text">2. 术语表的三步工作流</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E5%81%9A%E5%A5%BD%E5%90%8E%E5%8B%A4%E5%B7%A5%E4%BD%9C"><span class="toc-text">用决策模型做好后勤工作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E7%94%A8%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E5%81%9A%E5%AF%BC%E5%85%A5%E5%89%8D%E7%9A%84%E6%96%AD%E8%88%8D%E7%A6%BB"><span class="toc-text">1. 用决策模型做导入前的断舍离</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%88%AB%E7%9A%84%E7%BF%BB%E8%AF%91%E8%BD%AF%E4%BB%B6%E9%83%BD%E6%83%B3%E4%BF%9D%E6%8C%81%E5%8E%9F%E6%8E%92%E7%89%88%EF%BC%8C%E6%88%91%E4%B8%8D%E6%83%B3"><span class="toc-text">2. 别的翻译软件都想保持原排版，我不想</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E8%AF%91%E5%90%8E%E8%B4%A8%E9%87%8F%E5%AE%A1%E8%AE%A1%EF%BC%8C%E5%8F%AA%E9%87%8D%E8%AF%91%E5%81%B7%E6%87%92%E7%9A%84%E6%AE%B5%E8%90%BD"><span class="toc-text">3. 译后质量审计，只重译偷懒的段落</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%B6%E4%BC%B8%E9%98%85%E8%AF%BB"><span class="toc-text">延伸阅读</span></a></li></ol>
   </div>
 </div>
 <script>
